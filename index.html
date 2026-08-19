@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LJ Exchange — Kòb San Pwoblèm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold1:#BF953F; --gold2:#FCF6BA; --gold3:#B38728; --gold4:#FBF5B7; --gold5:#AA771C;
+    --sky:#5FC3EE; --sky-deep:#2E9BD6; --sky-light:#D7F3FF; --crystal:#F3FCFF;
+    --ink:#0E2A3D; --ink-soft:#4A6478;
+    --white:#FFFFFF;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--white);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Playfair Display',serif; margin:0;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Gold metallic text ---------- */
+  .gold{
+    background:linear-gradient(120deg,var(--gold1),var(--gold2),var(--gold3),var(--gold4),var(--gold5));
+    background-size:250% 250%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:goldShift 6s ease-in-out infinite;
+  }
+  @keyframes goldShift{
+    0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;}
+  }
+
+  /* ---------- Wave edges (signature motion) ---------- */
+  .wave-edge{
+    height:16px; width:100%;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'><path d='M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0 Z' fill='%235FC3EE' fill-opacity='0.85'/></svg>");
+    background-repeat:repeat-x; background-size:200px 16px;
+    animation:waveMove 3.2s linear infinite;
+  }
+  .wave-edge.flip{ transform:scaleY(-1); }
+  .wave-edge.soft{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'><path d='M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0 Z' fill='%23D7F3FF'/></svg>");
+    animation-duration:4.5s;
+    animation-direction:reverse;
+  }
+  @keyframes waveMove{ from{background-position-x:0;} to{background-position-x:-200px;} }
+
+  /* ---------- Shimmering crystal border wrapper for cards ---------- */
+  .wave-card{
+    padding:3px;
+    border-radius:calc(var(--radius) + 3px);
+    background:linear-gradient(115deg,var(--sky) 0%,var(--crystal) 20%,var(--sky-light) 40%,var(--white) 55%,var(--sky) 75%,var(--crystal) 100%);
+    background-size:300% 300%;
+    animation:shimmer 7s ease-in-out infinite;
+    box-shadow:0 12px 40px -12px rgba(46,155,214,0.35);
+  }
+  @keyframes shimmer{
+    0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;}
+  }
+  .wave-card-inner{
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:2rem;
+  }
+  @media(max-width:600px){ .wave-card-inner{padding:1.25rem;} }
+
+  /* ---------- Layout ---------- */
+  header.site-header{
+    text-align:center; padding:2.4rem 1.5rem 1.6rem;
+    background:linear-gradient(180deg,var(--sky-light) 0%, var(--white) 100%);
+  }
+  header.site-header h1{ font-size:2.4rem; letter-spacing:0.5px; }
+  header.site-header .tagline{ color:var(--ink-soft); margin-top:0.4rem; font-size:1rem; }
+
+  main{ max-width:920px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+
+  section{ margin-bottom:2.5rem; }
+
+  .rate-banner{
+    display:flex; align-items:center; justify-content:center; gap:0.6rem;
+    text-align:center; padding:1.1rem; font-size:1.15rem;
+  }
+  .rate-banner .rate-value{ font-weight:700; }
+
+  /* Tabs */
+  .tabs{ display:flex; gap:0.6rem; margin-bottom:1.4rem; }
+  .tab-btn{
+    flex:1; padding:0.9rem 1rem; border-radius:12px; border:2px solid var(--sky-light);
+    background:var(--white); color:var(--ink); font-family:'Inter',sans-serif; font-weight:600;
+    font-size:0.98rem; cursor:pointer; transition:all .2s ease;
+  }
+  .tab-btn.active{
+    background:linear-gradient(120deg,var(--sky-deep),var(--sky));
+    color:var(--white); border-color:var(--sky-deep);
+    box-shadow:0 6px 18px -6px rgba(46,155,214,0.6);
+  }
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .explain{
+    background:var(--crystal); border-left:4px solid var(--sky-deep);
+    padding:1rem 1.2rem; border-radius:10px; font-size:0.95rem; line-height:1.55;
+    color:var(--ink); margin-bottom:1.4rem;
+  }
+
+  label{ display:block; font-weight:600; font-size:0.9rem; margin-bottom:0.35rem; color:var(--ink); }
+  input[type=text], input[type=email], input[type=number], input[type=tel]{
+    width:100%; padding:0.75rem 0.9rem; border-radius:10px; border:1.5px solid #CFE9F7;
+    font-family:'Inter',sans-serif; font-size:1rem; margin-bottom:1.1rem; background:#FAFDFF;
+    transition:border-color .2s;
+  }
+  input:focus{ outline:none; border-color:var(--sky-deep); background:var(--white); }
+
+  .field-required::after{ content:" *"; color:#D6485F; }
+
+  .result-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.2rem 0; }
+  @media(max-width:560px){ .result-grid{ grid-template-columns:1fr; } }
+
+  .copy-box{
+    border:1.5px solid var(--sky-light); border-radius:12px; padding:1rem;
+    background:linear-gradient(180deg,#FBFEFF,#F2FBFF);
+  }
+  .copy-box .label{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); font-weight:600; margin-bottom:0.35rem; }
+  .copy-box .value{ font-size:1.35rem; font-weight:700; }
+  .copy-box .row{ display:flex; align-items:center; justify-content:space-between; gap:0.6rem; margin-top:0.5rem; }
+
+  .copy-btn{
+    border:none; border-radius:8px; padding:0.5rem 0.85rem; font-size:0.85rem; font-weight:600;
+    background:var(--sky-deep); color:var(--white); cursor:pointer; white-space:nowrap;
+    transition:background .2s, transform .1s;
+  }
+  .copy-btn:hover{ background:#237CB0; }
+  .copy-btn:active{ transform:scale(0.96); }
+  .copy-btn.copied{ background:#2FAE66; }
+
+  .fee-note{ font-size:0.85rem; color:var(--ink-soft); margin-top:-0.6rem; margin-bottom:1.2rem; }
+
+  .phones{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.2rem 0; }
+  @media(max-width:560px){ .phones{ grid-template-columns:1fr; } }
+  .phone-card{
+    border:1.5px solid var(--sky-light); border-radius:12px; padding:1rem; text-align:center;
+    background:var(--white);
+  }
+  .phone-card .provider{ font-weight:700; color:var(--sky-deep); margin-bottom:0.2rem; }
+  .phone-card .number{ font-size:1.2rem; font-weight:700; margin-bottom:0.6rem; }
+
+  .payment-mode{ display:flex; gap:0.8rem; flex-wrap:wrap; margin:1.2rem 0; }
+  .mode-btn{
+    flex:1; min-width:180px; padding:0.9rem; border-radius:12px; border:none;
+    background:linear-gradient(120deg,var(--gold3),var(--gold1),var(--gold4));
+    color:#3a2a05; font-weight:700; font-size:0.98rem; cursor:pointer; text-align:center;
+    box-shadow:0 6px 16px -6px rgba(179,135,40,0.5);
+  }
+  .mode-btn small{ display:block; font-weight:500; font-size:0.78rem; margin-top:0.15rem; }
+
+  .submit-btn{
+    width:100%; padding:1rem; border:none; border-radius:12px; margin-top:0.4rem;
+    background:linear-gradient(120deg,var(--sky-deep),var(--sky)); color:var(--white);
+    font-size:1.02rem; font-weight:700; cursor:pointer; transition:transform .1s, box-shadow .2s;
+    box-shadow:0 8px 20px -8px rgba(46,155,214,0.6);
+  }
+  .submit-btn:hover{ box-shadow:0 10px 26px -8px rgba(46,155,214,0.75); }
+  .submit-btn:active{ transform:scale(0.985); }
+
+  .confirm-msg{
+    display:none; margin-top:1rem; padding:0.9rem 1rem; border-radius:10px;
+    background:#EAFBF1; border:1.5px solid #2FAE66; color:#1B7A45; font-weight:600; font-size:0.92rem;
+  }
+
+  .info-table{ width:100%; border-collapse:collapse; margin-top:0.8rem; font-size:0.92rem; }
+  .info-table th, .info-table td{ padding:0.6rem 0.7rem; border-bottom:1px solid var(--sky-light); text-align:left; }
+  .info-table th{ color:var(--sky-deep); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; }
+
+  footer{ text-align:center; padding:2rem 1rem 3rem; color:var(--ink-soft); font-size:0.85rem; }
+  .hidden-trigger{ cursor:default; user-select:none; }
+
+  #adminSection{ display:none; }
+  .admin-table-wrap{ overflow-x:auto; }
+  table.admin-table{ width:100%; border-collapse:collapse; font-size:0.85rem; min-width:640px; }
+  table.admin-table th{ background:var(--sky-light); padding:0.6rem; text-align:left; position:sticky; top:0; }
+  table.admin-table td{ padding:0.55rem 0.6rem; border-bottom:1px solid #EEF7FB; }
+  .badge{ padding:0.2rem 0.55rem; border-radius:20px; font-size:0.72rem; font-weight:700; }
+  .badge.usd{ background:#FFF3D6; color:#8A6100; }
+  .badge.htg{ background:#DDF3FF; color:#0E5B85; }
+  .empty-state{ text-align:center; color:var(--ink-soft); padding:2rem; }
+</style>
+</head>
+<body>
+
+<div class="wave-edge"></div>
+<div class="wave-edge soft"></div>
+
+<header class="site-header">
+  <h1 class="gold">LJ Exchange</h1>
+  <div class="tagline">Kòb San Pwoblèm — Échange rapide, sûr et transparent USD ⇄ Gourdes</div>
+</header>
+
+<main>
+
+  <section class="rate-banner wave-card">
+    <div class="wave-card-inner" style="padding:1.1rem;">
+      Taux de référence : <span class="rate-value mono gold">1 USD = 140 Gourdes</span>
+    </div>
+  </section>
+
+  <section class="wave-card">
+    <div class="wave-card-inner">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabBtnUsd" onclick="switchTab('usd')">💵 Je paie en Dollars (USD)</button>
+        <button class="tab-btn" id="tabBtnHtg" onclick="switchTab('htg')">🇭🇹 Je paie en Gourdes (HTG)</button>
+      </div>
+
+      <!-- ===================== PANEL USD ===================== -->
+      <div class="panel active" id="panelUsd">
+        <div class="explain">
+          Vous voulez payer en <strong>dollars USD</strong> ? Cela signifie que vous souhaitez échanger vos USD pour <strong>recevoir des gourdes</strong>.
+          Copiez l'adresse email ci-dessous et envoyez-y votre paiement : <strong>louj71699@gmail.com</strong>.
+          Le taux appliqué est de <strong>1$ = 135 gourdes</strong>, <strong>sans aucun frais additionnel</strong>.
+          Indiquez le montant, consultez le total que vous recevrez, puis laissez votre email, nom et prénom pour le suivi de votre commande.
+        </div>
+
+        <div class="copy-box" style="margin-bottom:1.2rem;">
+          <div class="label">Email pour envoyer votre paiement</div>
+          <div class="row">
+            <div class="value mono" style="font-size:1.1rem;">louj71699@gmail.com</div>
+            <button class="copy-btn" onclick="copyText('louj71699@gmail.com', this)">Copier</button>
+          </div>
+        </div>
+
+        <label class="field-required" for="usdAmount">Montant en USD que vous envoyez</label>
+        <input type="number" id="usdAmount" min="1" step="0.01" placeholder="Ex : 50" oninput="calcUsd()">
+
+        <div class="copy-box">
+          <div class="label">Montant total que vous allez recevoir (Gourdes)</div>
+          <div class="row">
+            <div class="value mono" id="usdResultHtg">0 HTG</div>
+            <button class="copy-btn" onclick="copyText(document.getElementById('usdResultHtg').textContent, this)">Copier</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.6rem; font-size:1.05rem;">Vos coordonnées</h3>
+        <label class="field-required" for="usdEmail">Votre email</label>
+        <input type="email" id="usdEmail" placeholder="exemple@email.com">
+        <label class="field-required" for="usdNom">Nom</label>
+        <input type="text" id="usdNom" placeholder="Votre nom">
+        <label class="field-required" for="usdPrenom">Prénom</label>
+        <input type="text" id="usdPrenom" placeholder="Votre prénom">
+
+        <button class="submit-btn" onclick="submitUsdOrder()">Confirmer ma commande</button>
+        <div class="confirm-msg" id="usdConfirm">✓ Commande enregistrée avec succès. Envoyez votre paiement à l'email ci-dessus pour finaliser l'échange.</div>
+      </div>
+
+      <!-- ===================== PANEL HTG ===================== -->
+      <div class="panel" id="panelHtg">
+        <div class="explain">
+          Vous voulez payer en <strong>gourdes</strong> ? Cela signifie que vous souhaitez échanger vos gourdes pour <strong>acquérir des dollars USD</strong>.
+          Le tableau de taux et de frais s'applique automatiquement selon le montant en USD désiré.
+          Effectuez votre paiement via <strong>*202#</strong> vers l'un des numéros Natcash ou Moncash ci-dessous, puis laissez votre nom et votre numéro de téléphone pour le suivi de votre commande.
+        </div>
+
+        <label class="field-required" for="htgAmount">Montant en USD que vous voulez acquérir</label>
+        <input type="number" id="htgAmount" min="1" step="0.01" placeholder="Ex : 50" oninput="calcHtg()">
+        <div class="fee-note" id="feeNote">Frais applicables : —</div>
+
+        <div class="result-grid">
+          <div class="copy-box">
+            <div class="label">Montant total en USD</div>
+            <div class="row">
+              <div class="value mono" id="htgResultUsd">$0.00</div>
+              <button class="copy-btn" onclick="copyText(document.getElementById('htgResultUsd').textContent, this)">Copier</button>
+            </div>
+          </div>
+          <div class="copy-box">
+            <div class="label">Montant total en Gourdes à payer</div>
+            <div class="row">
+              <div class="value mono" id="htgResultHtg">0 HTG</div>
+              <button class="copy-btn" onclick="copyText(document.getElementById('htgResultHtg').textContent, this)">Copier</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.05rem;">Envoyez votre paiement (*202#)</h3>
+        <div class="phones">
+          <div class="phone-card">
+            <div class="provider">Natcash</div>
+            <div class="number mono">4386-4510</div>
+            <button class="copy-btn" onclick="copyText('43864510', this)">Copier le numéro</button>
+          </div>
+          <div class="phone-card">
+            <div class="provider">Moncash</div>
+            <div class="number mono">3853-3656</div>
+            <button class="copy-btn" onclick="copyText('38533656', this)">Copier le numéro</button>
+          </div>
+        </div>
+
+        <div class="payment-mode">
+          <button class="mode-btn" onclick="window.location.href='tel:*202%23';">
+            PAIEMENT
+          </button>
+        </div>
+
+        <h3 style="margin-top:1.6rem; font-size:1.05rem;">Vos coordonnées</h3>
+        <label class="field-required" for="htgNom">Nom complet</label>
+        <input type="text" id="htgNom" placeholder="Votre nom complet">
+        <label class="field-required" for="htgTel">Numéro de téléphone</label>
+        <input type="tel" id="htgTel" placeholder="Ex : 3712-3456">
+
+        <button class="submit-btn" onclick="submitHtgOrder()">Confirmer ma commande</button>
+        <div class="confirm-msg" id="htgConfirm">✓ Commande enregistrée avec succès. Complétez votre paiement via *202# pour finaliser l'échange.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="wave-card">
+    <div class="wave-card-inner">
+      <h3 style="margin-bottom:0.6rem;">Comment sont calculés les frais (paiement en Gourdes)</h3>
+      <p style="font-size:0.9rem; color:var(--ink-soft); line-height:1.6;">
+        Pour tout montant entre 1$ et 499$, des frais fixes s'appliquent et augmentent de 1$ à chaque tranche de 20$.
+        À partir de 500$, des frais de 5% du montant s'appliquent à la place des frais fixes.
+      </p>
+      <table class="info-table">
+        <thead><tr><th>Montant désiré</th><th>Frais</th></tr></thead>
+        <tbody>
+          <tr><td>1$ – 19$</td><td>+2$</td></tr>
+          <tr><td>20$ – 39$</td><td>+3$</td></tr>
+          <tr><td>40$ – 59$</td><td>+4$</td></tr>
+          <tr><td>...</td><td>+1$ par tranche de 20$</td></tr>
+          <tr><td>480$ – 499$</td><td>+26$</td></tr>
+          <tr><td>500$ et plus</td><td>+5% du montant</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="adminSection" class="wave-card">
+    <div class="wave-card-inner">
+      <h3 style="margin-bottom:1rem;">📋 Tableau de bord — Suivi des commandes</h3>
+      <div class="admin-table-wrap" id="adminTableWrap"><div class="empty-state">Chargement…</div></div>
+      <button class="copy-btn" style="margin-top:1rem;" onclick="loadAdminOrders()">Actualiser</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  LJ Exchange — Échangez en toute confiance.
+  <br>
+  © 2026 LJ Exchange<span class="hidden-trigger" onclick="toggleAdmin()">.</span>
+</footer>
+
+<div class="wave-edge flip"></div>
+
+<script>
+  function switchTab(tab){
+    document.getElementById('panelUsd').classList.toggle('active', tab==='usd');
+    document.getElementById('panelHtg').classList.toggle('active', tab==='htg');
+    document.getElementById('tabBtnUsd').classList.toggle('active', tab==='usd');
+    document.getElementById('tabBtnHtg').classList.toggle('active', tab==='htg');
+  }
+
+  function fmtUsd(n){ return '$' + n.toFixed(2); }
+  function fmtHtg(n){ return Math.round(n).toLocaleString('fr-FR') + ' HTG'; }
+
+  // ---- USD -> HTG (rate 135, no fee) ----
+  function calcUsd(){
+    const amount = parseFloat(document.getElementById('usdAmount').value) || 0;
+    const htg = amount * 135;
+    document.getElementById('usdResultHtg').textContent = fmtHtg(htg);
+  }
+
+  // ---- HTG -> USD (fee table, rate 140) ----
+  function computeFee(amount){
+    if(amount >= 500) return amount * 0.05;
+    return 2 + Math.floor(amount / 20);
+  }
+  function calcHtg(){
+    const amount = parseFloat(document.getElementById('htgAmount').value) || 0;
+    const fee = computeFee(amount);
+    const totalUsd = amount + fee;
+    const totalHtg = totalUsd * 140;
+    document.getElementById('feeNote').textContent = amount > 0
+      ? `Frais applicables : ${amount >= 500 ? (fee).toFixed(2)+'$ (5%)' : '+'+fee+'$'}`
+      : 'Frais applicables : —';
+    document.getElementById('htgResultUsd').textContent = fmtUsd(totalUsd);
+    document.getElementById('htgResultHtg').textContent = fmtHtg(totalHtg);
+  }
+
+  // ---- Copy to clipboard ----
+  function copyText(text, btn){
+    const doCopy = () => {
+      if(btn){
+        const original = btn.textContent;
+        btn.textContent = 'Copié ✓';
+        btn.classList.add('copied');
+        setTimeout(()=>{ btn.textContent = original; btn.classList.remove('copied'); }, 1500);
+      }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(doCopy).catch(()=>{ fallbackCopy(text); doCopy(); });
+    } else {
+      fallbackCopy(text); doCopy();
+    }
+  }
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  // ---- Storage helpers ----
+  async function saveOrder(order){
+    const id = 'order:' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+    try{
+      await window.storage.set(id, JSON.stringify(order), true);
+      return true;
+    }catch(e){ console.error('Storage error', e); return false; }
+  }
+
+  async function submitUsdOrder(){
+    const amount = parseFloat(document.getElementById('usdAmount').value) || 0;
+    const email = document.getElementById('usdEmail').value.trim();
+    const nom = document.getElementById('usdNom').value.trim();
+    const prenom = document.getElementById('usdPrenom').value.trim();
+    if(amount <= 0 || !email || !nom || !pren
